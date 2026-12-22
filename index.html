@@ -1258,7 +1258,7 @@ body.is-glitching .page-shell {
           x: index * columnWidth + 5 + Math.random() * 16,
           y,
           speed: 30 + Math.random() * 72,
-          alpha: 0.045 + Math.random() * 0.045,
+          alpha: 0.04 + Math.random() * 0.04,
           text: randomHex(),
           changeAt: y + 35 + Math.random() * 130
         };
@@ -1304,7 +1304,7 @@ body.is-glitching .page-shell {
         if (stream.y > height + 110) {
           stream.y = -35 - Math.random() * height * 0.45;
           stream.speed = 30 + Math.random() * 72;
-          stream.alpha = 0.045 + Math.random() * 0.045;
+          stream.alpha = 0.04 + Math.random() * 0.04;
           stream.text = randomHex();
           stream.changeAt = stream.y + 35 + Math.random() * 130;
         } else if (stream.y > stream.changeAt) {
