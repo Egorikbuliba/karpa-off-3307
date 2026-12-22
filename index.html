@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#04060b">
+  <meta name="description" content="karpaOff 3307 — зашифрованный ARG-квест. Liber Karpa открывается только после ввода верной сигнатуры.">
+  <title>karpaOFF 3307 — Liber Karpa</title>
+  <style>
+    :root {
+      --bg: #04060b;
+      --bg-deep: #02040a;
+      --panel: #080d16;
+      --panel-2: #0b121d;
+      --line: rgba(134, 164, 194, 0.22);
+      --line-strong: rgba(134, 164, 194, 0.44);
+      --ink: #eef3f5;
+      --ink-soft: #a9b8c6;
+      --ink-mute: #6f8294;
+      --ink-faint: #506273;
+      --aqua: #3cf2c0;
+      --pink: #ff2b68;
+      --amber: #ffc04a;
+      --violet: #6a52ff;
+      --paper: #e8dcc2;
+      --paper-light: #f0e7d2;
+      --paper-deep: #b8a37a;
+      --paper-edge: #776443;
+      --ink-dark: #211a14;
+      --ink-dark-soft: #584a3c;
+      --rubric: #8d1f2c;
+      --green-ink: #235f43;
+      --sans: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      --mono: Consolas, "Cascadia Mono", "SFMono-Regular", "Courier New", monospace;
+      --serif: "Palatino Linotype", "Book Antiqua", "PT Serif", Georgia, "Times New Roman", serif;
+      --space: clamp(18px, 3.4vw, 42px);
+      --ease-out: cubic-bezier(0.2, 0.72, 0.2, 1);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html {
+      background: var(--bg);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-width: 300px;
+      min-height: 100vh;
+      min-height: 100svh;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 16px/1.55 var(--sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    button, input { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+
+    ::selection {
+      background: var(--aqua);
+      color: #03130e;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--aqua);
+      outline-offset: 4px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: fixed;
+      left: 12px;
+      top: 12px;
+      z-index: 100;
+      padding: 10px 14px;
+      background: var(--aqua);
+      color: #03130e;
+      font: 700 0.85rem/1.2 var(--sans);
+      text-decoration: none;
+      transform: translateY(-160%);
+      transition: transform 160ms ease;
+    }
+
+    .skip-link:focus { transform: translateY(0); }
+
+    #matrix {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      opacity: 0.58;
+      pointer-events: none;
+    }
+
+    .page-shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      width: min(100%, 1396px);
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0 auto;
+      padding: clamp(16px, 2.8vw, 34px) clamp(16px, 4vw, 48px) 22px;
+    }
+
+    /* ---------- Шапка ---------- */
+
+    .site-head {
+      flex: 0 0 auto;
+      padding: 2px 0 clamp(18px, 2.6vw, 30px);
+      text-align: center;
+    }
+
+    .brand {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.1em;
+      margin: 0;
+      font-family: var(--sans);
+      font-size: clamp(2.55rem, 8.4vw, 6.25rem);
+      font-weight: 900;
+      line-height: 0.86;
+      letter-spacing: -0.055em;
+      text-transform: none;
+      text-shadow: 0 4px 26px rgba(2, 4, 10, 0.95), 0 0 5px rgba(2, 4, 10, 0.9);
+      user-select: none;
+    }
+
+    .brand-karpa {
+      color: var(--ink);
+    }
+
+    .brand-off {
+      position: relative;
+      display: inline-block;
+      color: var(--pink);
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      text-shadow:
+        0 0 8px rgba(255, 43, 104, 0.95),
+        0 0 26px rgba(255, 43, 104, 0.62),
+        0 0 62px rgba(255, 43, 104, 0.34);
+    }
+
+    .brand-off::before,
+    .brand-off::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.72;
+      mix-blend-mode: screen;
+    }
+
+    .brand-off::before {
+      color: var(--aqua);
+      transform: translate(0.045em, 0);
+      clip-path: inset(0 0 56% 0);
+      animation: off-slide-top 7s steps(1, end) infinite;
+    }
+
+    .brand-off::after {
+      color: var(--violet);
+      transform: translate(-0.045em, 0);
+      clip-path: inset(58% 0 0 0);
+      animation: off-slide-bottom 8.3s steps(1, end) infinite;
+    }
+
+    @keyframes off-slide-top {
+      0%, 82%, 87%, 100% { transform: translate(0.045em, 0); opacity: 0.55; }
+      83% { transform: translate(0.15em, 0); opacity: 0.9; }
+      85% { transform: translate(-0.08em, 0); opacity: 0.75; }
+    }
+
+    @keyframes off-slide-bottom {
+      0%, 78%, 83%, 100% { transform: translate(-0.045em, 0); opacity: 0.55; }
+      79% { transform: translate(-0.14em, 0); opacity: 0.9; }
+      81% { transform: translate(0.07em, 0); opacity: 0.75; }
+    }
+
+    .brand-year {
+      color: var(--aqua);
+      font-family: var(--mono);
+      font-size: 0.68em;
+      font-weight: 700;
+      letter-spacing: -0.06em;
+      text-shadow: 0 0 10px rgba(60, 242, 192, 0.55), 0 0 32px rgba(60, 242, 192, 0.25);
+    }
+
+    .brand-sub {
+      margin: 14px 0 0;
+      color: var(--ink-soft);
+      font: 600 clamp(0.68rem, 1.05vw, 0.82rem)/1.5 var(--mono);
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      text-shadow: 0 2px 12px rgba(2, 4, 10, 0.95);
+    }
+
+    .stage-wrap {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      width: 100%;
+      min-width: 0;
+    }
+
+    /* ---------- Этап 1: карп и терминал ---------- */
+
+    .entry {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(370px, 0.88fr);
+      gap: clamp(16px, 2.1vw, 28px);
+      align-items: stretch;
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    .carp-panel,
+    .access-panel {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 0;
+    }
+
+    .panel-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 18px;
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg-deep);
+      color: var(--ink-mute);
+      font: 600 0.68rem/1.35 var(--mono);
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+    }
+
+    .panel-meta span:last-child { color: var(--amber); }
+
+    .carp-figure {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      justify-content: center;
+      margin: 0;
+      padding: clamp(8px, 1.2vw, 18px) clamp(8px, 1.4vw, 20px) clamp(15px, 1.8vw, 22px);
+    }
+
+    #carp-canvas {
+      display: block;
+      width: 100%;
+      max-width: 720px;
+      height: auto;
+      aspect-ratio: 760 / 520;
+      margin: 0 auto;
+    }
+
+    .carp-figure figcaption {
+      margin-top: clamp(4px, 1vw, 12px);
+      text-align: center;
+    }
+
+    .zone-order {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35em 0.55em;
+      color: var(--ink-soft);
+      font: 600 clamp(0.7rem, 1vw, 0.78rem)/1.6 var(--mono);
+      letter-spacing: 0.035em;
+      text-transform: uppercase;
+    }
+
+    .zone-order b {
+      color: var(--aqua);
+      font-weight: 700;
+    }
+
+    .zone-order .zone-tail { color: var(--ink); }
+
+    .access-body {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      padding: clamp(22px, 2.7vw, 38px) clamp(20px, 2.7vw, 38px) clamp(20px, 2.4vw, 30px);
+    }
+
+    .access-panel h2 {
+      margin: 0 0 16px;
+      color: var(--ink);
+      font: 800 clamp(1.75rem, 2.6vw, 2.55rem)/1.03 var(--sans);
+      letter-spacing: -0.035em;
+      text-wrap: balance;
+    }
+
+    .lede {
+      margin: 0 0 12px;
+      color: #c7d3dd;
+      font-size: clamp(1rem, 1.18vw, 1.06rem);
+      line-height: 1.62;
+    }
+
+    .lede code {
+      display: inline-block;
+      padding: 1px 6px;
+      border: 1px solid rgba(60, 242, 192, 0.28);
+      background: rgba(60, 242, 192, 0.08);
+      color: var(--aqua);
+      font: 700 0.92em/1.3 var(--mono);
+      letter-spacing: 0.03em;
+      vertical-align: 1px;
+    }
+
+    .entry-note {
+      margin: 0 0 clamp(22px, 2.6vw, 30px);
+      color: var(--ink-mute);
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .access-form label {
+      display: block;
+      margin-bottom: 9px;
+      color: var(--ink-soft);
+      font: 700 0.72rem/1.3 var(--mono);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .key-input {
+      display: block;
+      width: 100%;
+      min-height: 58px;
+      padding: 14px 16px;
+      border: 1px solid var(--line-strong);
+      border-radius: 0;
+      background: #040810;
+      color: var(--ink);
+      font: 700 clamp(0.92rem, 1.15vw, 1.06rem)/1.35 var(--mono);
+      letter-spacing: 0.055em;
+      text-transform: uppercase;
+      outline: none;
+      caret-color: var(--aqua);
+      transition: border-color 170ms ease, background-color 170ms ease, box-shadow 170ms ease;
+    }
+
+    .key-input::placeholder {
+      color: #516578;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      opacity: 1;
+    }
+
+    .key-input:hover { border-color: rgba(60, 242, 192, 0.6); }
+
+    .key-input:focus {
+      border-color: var(--aqua);
+      background: #061019;
+      box-shadow: 0 0 0 3px rgba(60, 242, 192, 0.16);
+    }
+
+    .key-input[aria-invalid="true"] {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(255, 43, 104, 0.16);
+    }
+
+    .access-form.is-direct .key-input {
+      border-color: var(--aqua);
+      animation: direct-key 0.9s var(--ease-out) 1;
+    }
+
+    @keyframes direct-key {
+      0% { box-shadow: 0 0 0 0 rgba(60, 242, 192, 0.45); }
+      100% { box-shadow: 0 0 0 10px rgba(60, 242, 192, 0); }
+    }
+
+    .field-hint {
+      margin: 9px 0 0;
+      color: var(--ink-mute);
+      font: 500 0.75rem/1.5 var(--mono);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn-primary,
+    .btn-ghost {
+      appearance: none;
+      min-height: 52px;
+      padding: 15px 20px;
+      border-radius: 0;
+      font: 800 0.86rem/1.25 var(--sans);
+      letter-spacing: 0.055em;
+      cursor: pointer;
+      transition: transform 170ms var(--ease-out), background-color 170ms ease, border-color 170ms ease, color 170ms ease;
+    }
+
+    .btn-primary {
+      flex: 1 1 170px;
+      border: 1px solid var(--aqua);
+      background: var(--aqua);
+      color: #02130e;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: #86ffe2; border-color: #86ffe2; transform: translateY(-2px); }
+    .btn-primary:active:not(:disabled) { transform: translateY(0); background: #2ad0a2; }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+
+    .btn-ghost {
+      flex: 1 1 230px;
+      border: 1px solid var(--line-strong);
+      background: transparent;
+      color: var(--ink);
+      letter-spacing: 0.01em;
+      font-weight: 700;
+    }
+
+    .btn-ghost:hover { border-color: var(--aqua); color: var(--aqua); transform: translateY(-2px); }
+    .btn-ghost:active { transform: translateY(0); }
+
+    .micro {
+      margin: clamp(18px, 2.2vw, 26px) 0 0;
+      color: var(--ink-faint);
+      font: 500 0.72rem/1.6 var(--mono);
+    }
+
+    /* ---------- Выход этапа 1 и вход в книгу ---------- */
+
+    .entry.is-leaving {
+      pointer-events: none;
+      animation: entry-leave 0.38s ease forwards;
+    }
+
+    @keyframes entry-leave {
+      to { opacity: 0; transform: translateY(-18px) scale(0.985); filter: blur(5px); }
+    }
+
+    .book-shell {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      animation: book-enter 0.55s var(--ease-out) both;
+    }
+
+    @keyframes book-enter {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .book-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px 24px;
+      padding: 0 4px 18px;
+    }
+
+    .book-imprint {
+      margin: 0 0 7px;
+      color: var(--aqua);
+      font: 700 0.7rem/1.4 var(--mono);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .book-wordmark {
+      margin: 0;
+      color: var(--ink);
+      font: 900 clamp(1.55rem, 3.2vw, 2.65rem)/1 var(--sans);
+      letter-spacing: -0.04em;
+      text-shadow: 0 0 18px rgba(60, 242, 192, 0.14);
+    }
+
+    .book-wordmark span {
+      color: var(--pink);
+      text-shadow: 0 0 16px rgba(255, 43, 104, 0.5);
+    }
+
+    .book-note {
+      margin: 0;
+      color: var(--ink-mute);
+      font: 500 0.75rem/1.5 var(--mono);
+    }
+
+    /* ---------- Книга: бумажный манускрипт ---------- */
+
+    .book-root {
+      display: grid;
+      align-items: start;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .book-page {
+      grid-area: 1 / 1;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .book-page h2:focus { outline: none; }
+
+    .manuscript {
+      position: relative;
+      padding: clamp(22px, 3.4vw, 46px) clamp(18px, 3.8vw, 52px) clamp(20px, 2.6vw, 32px);
+      border: 1px solid var(--paper-edge);
+      border-radius: 0;
+      background-color: var(--paper);
+      background-image:
+        repeating-linear-gradient(0deg, rgba(56, 38, 17, 0.028) 0, rgba(56, 38, 17, 0.028) 1px, transparent 1px, transparent 4px),
+        linear-gradient(90deg, rgba(118, 86, 43, 0.1), transparent 7%, transparent 93%, rgba(118, 86, 43, 0.1));
+      color: var(--ink-dark);
+      box-shadow:
+        7px 7px 0 var(--paper-deep),
+        12px 12px 0 var(--paper-edge),
+        0 28px 64px rgba(0, 0, 0, 0.42);
+    }
+
+    .folio-head {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      column-gap: 20px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--ink-dark);
+    }
+
+    .folio-head::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -7px;
+      height: 1px;
+      background: rgba(33, 26, 20, 0.48);
+    }
+
+    .folio-kicker {
+      grid-column: 1;
+      margin: 0 0 10px;
+      color: var(--rubric);
+      font: 700 0.71rem/1.4 var(--mono);
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    .folio-num {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: start;
+      color: rgba(141, 31, 44, 0.2);
+      font: 700 clamp(3.3rem, 6vw, 5.6rem)/0.78 var(--serif);
+      letter-spacing: -0.04em;
+      user-select: none;
+    }
+
+    .folio-head h2 {
+      grid-column: 1;
+      margin: 0;
+      color: var(--ink-dark);
+      font: 700 clamp(1.72rem, 3vw, 2.7rem)/1.03 var(--serif);
+      letter-spacing: -0.025em;
+      text-wrap: balance;
+    }
+
+    .rubric-note {
+      max-width: 82ch;
+      margin: 0 0 22px;
+      padding: 12px 16px 12px 18px;
+      border-left: 4px solid var(--rubric);
+      background: rgba(141, 31, 44, 0.075);
+      color: #4a2b26;
+      font: italic 400 clamp(0.95rem, 1.15vw, 1.06rem)/1.56 var(--serif);
+    }
+
+    .rubric-mark {
+      display: inline-block;
+      margin-right: 8px;
+      color: var(--rubric);
+      font: 700 0.66rem/1.4 var(--mono);
+      font-style: normal;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      vertical-align: 2px;
+    }
+
+    .acrostic-viewport {
+      margin: 0 -4px;
+      padding: 2px 4px 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+      scrollbar-color: var(--rubric) rgba(33, 26, 20, 0.14);
+    }
+
+    .acrostic-viewport:focus-visible {
+      outline: 2px solid var(--rubric);
+      outline-offset: 4px;
+    }
+
+    .acrostic-viewport::-webkit-scrollbar { height: 8px; }
+    .acrostic-viewport::-webkit-scrollbar-track { background: rgba(33, 26, 20, 0.1); }
+    .acrostic-viewport::-webkit-scrollbar-thumb { background: rgba(141, 31, 44, 0.72); }
+
+    .acrostic-lines {
+      width: max-content;
+      min-width: 100%;
+      margin: 0;
+      padding: 0 4px;
+      list-style: none;
+    }
+
+    .acrostic-lines li {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .verse-index {
+      flex: 0 0 24px;
+      color: rgba(88, 62, 44, 0.62);
+      font: 600 0.7rem/1.74 var(--mono);
+      text-align: right;
+      user-select: none;
+    }
+
+    .verse {
+      color: #241b14;
+      font: 400 clamp(0.9rem, 1.32vw, 1.02rem)/1.74 var(--serif);
+      letter-spacing: 0.002em;
+      white-space: nowrap;
+    }
+
+    .scroll-hint {
+      display: none;
+      margin: 4px 0 0;
+      color: var(--ink-dark-soft);
+      font: italic 400 0.84rem/1.5 var(--serif);
+    }
+
+    .page-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 18px;
+      margin-top: clamp(18px, 2.2vw, 28px);
+      padding-top: 16px;
+      border-top: 1px solid rgba(33, 26, 20, 0.36);
+    }
+
+    .folio-meta {
+      color: var(--ink-dark-soft);
+      font: 700 0.7rem/1.4 var(--mono);
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .btn-ink {
+      appearance: none;
+      min-height: 48px;
+      padding: 13px 20px;
+      border: 1px solid var(--ink-dark);
+      border-radius: 0;
+      background: var(--ink-dark);
+      color: var(--paper-light);
+      font: 700 0.88rem/1.25 var(--sans);
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: transform 170ms var(--ease-out), background-color 170ms ease, border-color 170ms ease, color 170ms ease;
+    }
+
+    .btn-ink:hover { border-color: var(--rubric); background: var(--rubric); transform: translateY(-2px); }
+    .btn-ink:active { transform: translateY(0); }
+    .btn-ink:focus-visible { outline-color: var(--rubric); }
+
+    .btn-quiet {
+      background: transparent;
+      color: var(--ink-dark);
+    }
+
+    .btn-quiet:hover {
+      border-color: var(--ink-dark);
+      background: rgba(33, 26, 20, 0.08);
+      color: var(--ink-dark);
+    }
+
+    /* Перелистывание */
+
+    .book-page.page-out-forward { animation: page-out-forward 0.26s ease both; pointer-events: none; }
+    .book-page.page-in-forward { animation: page-in-forward 0.32s var(--ease-out) both; }
+    .book-page.page-out-back { animation: page-out-back 0.26s ease both; pointer-events: none; }
+    .book-page.page-in-back { animation: page-in-back 0.32s var(--ease-out) both; }
+
+    @keyframes page-out-forward {
+      to { opacity: 0; transform: translateX(-30px); filter: blur(3px); }
+    }
+
+    @keyframes page-in-forward {
+      from { opacity: 0; transform: translateX(34px) rotate(0.35deg); }
+      to { opacity: 1; transform: translateX(0) rotate(0); }
+    }
+
+    @keyframes page-out-back {
+      to { opacity: 0; transform: translateX(30px); filter: blur(3px); }
+    }
+
+    @keyframes page-in-back {
+      from { opacity: 0; transform: translateX(-34px) rotate(-0.35deg); }
+      to { opacity: 1; transform: translateX(0) rotate(0); }
+    }
+
+    /* ---------- Страница II: Печать Шести Ликов ---------- */
+
+    .page-lead {
+      max-width: 78ch;
+      margin: 0 0 20px;
+      color: #3b2c21;
+      font: 400 clamp(1rem, 1.18vw, 1.08rem)/1.62 var(--serif);
+    }
+
+    .emotion-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .emotion-card {
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr);
+      column-gap: 14px;
+      align-items: start;
+      min-width: 0;
+      padding: 14px 15px 11px;
+      border: 1px solid rgba(33, 26, 20, 0.34);
+      border-radius: 0;
+      background: rgba(255, 251, 238, 0.3);
+      transition: border-color 170ms ease, background-color 170ms ease, box-shadow 170ms ease;
+    }
+
+    .emotion-seal {
+      grid-row: 1 / span 3;
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      margin-top: 2px;
+      border: 2px solid var(--rubric);
+      border-radius: 50%;
+      color: var(--rubric);
+      font: 700 0.98rem/1 var(--serif);
+      letter-spacing: 0.01em;
+      transition: border-color 170ms ease, color 170ms ease, background-color 170ms ease;
+    }
+
+    .emotion-code {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 2px 10px;
+      margin: 0 0 7px;
+    }
+
+    .emotion-code span {
+      color: var(--ink-dark-soft);
+      font: 700 0.64rem/1.4 var(--mono);
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+    }
+
+    .emotion-code strong {
+      color: var(--ink-dark);
+      font: 700 clamp(1.28rem, 1.9vw, 1.52rem)/1 var(--mono);
+      letter-spacing: 0.035em;
+    }
+
+    .emotion-field { display: block; }
+
+    .emotion-label {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--ink-dark-soft);
+      font: 700 0.63rem/1.4 var(--mono);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .emotion-input {
+      display: block;
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 11px;
+      border: 1px solid rgba(33, 26, 20, 0.44);
+      border-radius: 0;
+      background: rgba(255, 250, 236, 0.5);
+      color: var(--ink-dark);
+      font: 600 1rem/1.3 var(--serif);
+      outline: none;
+      transition: border-color 170ms ease, background-color 170ms ease, box-shadow 170ms ease;
+    }
+
+    .emotion-input::placeholder {
+      color: rgba(88, 72, 58, 0.65);
+      font-weight: 400;
+      font-style: italic;
+      opacity: 1;
+    }
+
+    .emotion-input:hover { border-color: var(--ink-dark); }
+
+    .emotion-input:focus {
+      border-color: var(--rubric);
+      background: #fff8e8;
+      box-shadow: 0 0 0 3px rgba(141, 31, 44, 0.16);
+    }
+
+    .emotion-state {
+      margin: 5px 0 0;
+      min-height: 1.15em;
+      color: var(--ink-dark-soft);
+      font: 700 0.68rem/1.35 var(--mono);
+      letter-spacing: 0.02em;
+    }
+
+    .emotion-card.is-correct {
+      border-color: rgba(35, 95, 67, 0.72);
+      background: rgba(35, 95, 67, 0.085);
+    }
+
+    .emotion-card.is-correct .emotion-seal {
+      border-color: var(--green-ink);
+      background: rgba(35, 95, 67, 0.1);
+      color: var(--green-ink);
+    }
+
+    .emotion-card.is-correct .emotion-input {
+      border-color: var(--green-ink);
+      background: rgba(248, 250, 236, 0.62);
+    }
+
+    .emotion-card.is-correct .emotion-state { color: var(--green-ink); }
+
+    .emotion-card.is-wrong {
+      border-color: var(--rubric);
+      background: rgba(141, 31, 44, 0.075);
+    }
+
+    .emotion-card.is-wrong .emotion-input {
+      border-color: var(--rubric);
+      background: rgba(255, 238, 233, 0.62);
+    }
+
+    .emotion-card.is-wrong .emotion-state { color: var(--rubric); }
+
+    .emotion-card.is-wrong .emotion-seal {
+      animation: seal-nudge 0.3s ease 1;
+    }
+
+    @keyframes seal-nudge {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-3px); }
+      50% { transform: translateX(3px); }
+      75% { transform: translateX(-2px); }
+    }
+
+    .seal-summary {
+      min-height: 1.5em;
+      margin: 14px 0 0;
+      color: var(--rubric);
+      font: 700 0.78rem/1.5 var(--mono);
+      letter-spacing: 0.015em;
+    }
+
+    /* ---------- Страница III: финальный экран ---------- */
+
+    .finale-page {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(26px, 4vw, 58px) clamp(20px, 4.2vw, 62px) clamp(24px, 3vw, 42px);
+      border: 1px solid rgba(60, 242, 192, 0.5);
+      border-radius: 0;
+      background: #050910;
+      color: var(--ink);
+      box-shadow:
+        7px 7px 0 rgba(60, 242, 192, 0.2),
+        12px 12px 0 rgba(255, 43, 104, 0.22),
+        0 28px 72px rgba(0, 0, 0, 0.52);
+    }
+
+    .finale-page::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(0deg, rgba(238, 243, 245, 0.035) 0, rgba(238, 243, 245, 0.035) 1px, transparent 1px, transparent 4px);
+      opacity: 0.75;
+    }
+
+    .finale-page::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(60, 242, 192, 0.1), transparent 55%),
+        radial-gradient(ellipse at 88% 96%, rgba(255, 43, 104, 0.09), transparent 48%);
+    }
+
+    .finale-frame {
+      position: relative;
+      z-index: 1;
+      width: min(100%, 900px);
+      margin: 0 auto;
+    }
+
+    .finale-head {
+      padding-bottom: clamp(18px, 2.4vw, 28px);
+      border-bottom: 1px solid var(--line);
+      text-align: center;
+    }
+
+    .finale-head .folio-kicker {
+      margin: 0;
+      color: var(--aqua);
+      font-size: clamp(0.66rem, 0.95vw, 0.74rem);
+      letter-spacing: 0.15em;
+    }
+
+    .finale-title {
+      position: relative;
+      margin: 16px 0 0;
+      color: var(--ink);
+      font: 900 clamp(1.62rem, 4vw, 3.55rem)/1.03 var(--sans);
+      letter-spacing: -0.04em;
+      text-transform: uppercase;
+      text-wrap: balance;
+      text-shadow:
+        0 0 26px rgba(60, 242, 192, 0.2),
+        2px 0 0 rgba(255, 43, 104, 0.5),
+        -2px 0 0 rgba(60, 242, 192, 0.42);
+    }
+
+    .finale-title span {
+      display: block;
+      margin-top: 0.14em;
+      color: var(--pink);
+      font-size: 0.72em;
+      letter-spacing: -0.025em;
+      text-shadow:
+        0 0 18px rgba(255, 43, 104, 0.6),
+        2px 0 0 rgba(60, 242, 192, 0.42);
+    }
+
+    .finale-page.is-revealed .finale-title {
+      animation: finale-glitch 0.72s steps(1, end) 1 both;
+    }
+
+    .finale-page.is-revealed .finale-frame {
+      animation: finale-enter 0.62s var(--ease-out) both;
+    }
+
+    @keyframes finale-glitch {
+      0% { opacity: 0.2; transform: translate(-5px, 0) skewX(-7deg); clip-path: inset(0 0 38% 0); }
+      12% { opacity: 0.9; transform: translate(6px, 0) skewX(5deg); clip-path: inset(24% 0 0 0); }
+      24% { opacity: 0.55; transform: translate(-3px, 1px) skewX(-3deg); clip-path: inset(0 0 56% 0); }
+      38% { opacity: 1; transform: translate(4px, -1px) skewX(2deg); clip-path: inset(12% 0 18% 0); }
+      52% { opacity: 0.82; transform: translate(-2px, 0) skewX(-1deg); clip-path: inset(0); }
+      68%, 100% { opacity: 1; transform: translate(0, 0) skewX(0); clip-path: inset(0); }
+    }
+
+    @keyframes finale-enter {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .finale-body {
+      width: min(100%, 720px);
+      margin: clamp(24px, 3.2vw, 38px) auto 0;
+    }
+
+    .finale-body p {
+      margin: 0 0 1.08em;
+      color: #dde7ea;
+      font: 400 clamp(1.03rem, 1.3vw, 1.19rem)/1.72 var(--serif);
+      letter-spacing: 0.002em;
+    }
+
+    .finale-body p:last-child { margin-bottom: 0; }
+
+    .finale-body p:first-child::first-letter {
+      float: left;
+      margin: 0.07em 0.11em 0 0;
+      color: var(--aqua);
+      font: 700 2.75em/0.8 var(--serif);
+      text-shadow: 0 0 18px rgba(60, 242, 192, 0.42);
+    }
+
+    .finale-sign {
+      width: min(100%, 720px);
+      margin: clamp(18px, 2.4vw, 26px) auto 0;
+      color: var(--ink-soft);
+      font: italic 400 clamp(1rem, 1.2vw, 1.1rem)/1.5 var(--serif);
+      text-align: right;
+    }
+
+    .reward-block {
+      width: min(100%, 720px);
+      margin: clamp(24px, 3.4vw, 38px) auto 0;
+      padding: clamp(18px, 2.4vw, 26px) 18px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      text-align: center;
+    }
+
+    .reward-caption {
+      margin: 0 0 13px;
+      color: var(--aqua);
+      font: 700 0.68rem/1.4 var(--mono);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .reward-content {
+      min-height: 1.4em;
+      overflow-wrap: anywhere;
+    }
+
+    .reward-text {
+      margin: 0;
+      color: var(--ink);
+      font: 600 clamp(0.98rem, 1.3vw, 1.14rem)/1.55 var(--mono);
+      letter-spacing: 0.015em;
+    }
+
+    .reward-link {
+      display: inline-block;
+      max-width: 100%;
+      padding: 15px 22px;
+      border: 1px solid var(--aqua);
+      border-radius: 0;
+      background: var(--aqua);
+      color: #02130e;
+      font: 800 clamp(0.84rem, 1.1vw, 0.95rem)/1.35 var(--sans);
+      letter-spacing: 0.035em;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+      transition: transform 170ms var(--ease-out), background-color 170ms ease;
+    }
+
+    .reward-link:hover { background: #86ffe2; transform: translateY(-2px); }
+    .reward-link:active { transform: translateY(0); }
+    .reward-error { margin: 0; color: var(--pink); font: 600 0.9rem/1.55 var(--mono); }
+
+    .finale-foot {
+      margin-top: clamp(22px, 2.8vw, 32px);
+      text-align: center;
+    }
+
+    .btn-finale {
+      appearance: none;
+      min-height: 46px;
+      padding: 12px 20px;
+      border: 1px solid var(--line-strong);
+      border-radius: 0;
+      background: transparent;
+      color: var(--ink);
+      font: 700 0.82rem/1.25 var(--sans);
+      letter-spacing: 0.035em;
+      cursor: pointer;
+      transition: transform 170ms var(--ease-out), border-color 170ms ease, color 170ms ease;
+    }
+
+    .btn-finale:hover { border-color: var(--aqua); color: var(--aqua); transform: translateY(-2px); }
+    .btn-finale:active { transform: translateY(0); }
+
+    /* ---------- Глитч-уведомление об отказе ---------- */
+
+    body.is-glitching .page-shell {
+      animation: page-jolt 0.34s steps(2, end) 1;
+    }
+
+    @keyframes page-jolt {
+      0% { transform: translate(0, 0); filter: none; }
+      20% { transform: translate(-6px, 2px); filter: hue-rotate(18deg) contrast(1.06); }
+      40% { transform: translate(5px, -2px); filter: none; }
+      60% { transform: translate(-3px, 1px); }
+      80% { transform: translate(2px, 0); }
+      100% { transform: translate(0, 0); }
+    }
+
+    .signal-dialog {
+      width: min(620px, calc(100vw - 32px));
+      max-width: none;
+      margin: auto;
+      padding: 0;
+      border: 1px solid var(--pink);
+      border-radius: 0;
+      background: #070b13;
+      color: var(--ink);
+      box-shadow: 10px 10px 0 rgba(255, 43, 104, 0.28), 0 30px 90px rgba(0, 0, 0, 0.72);
+      overflow: visible;
+    }
+
+    .signal-dialog::backdrop {
+      background: rgba(2, 4, 10, 0.86);
+    }
+
+    .signal-dialog[open] {
+      animation: signal-open 0.22s var(--ease-out) both;
+    }
+
+    @keyframes signal-open {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .signal-inner {
+      padding: clamp(22px, 3.4vw, 36px);
+    }
+
+    .signal-code {
+      margin: 0 0 14px;
+      color: var(--pink);
+      font: 700 0.7rem/1.4 var(--mono);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .signal-title {
+      position: relative;
+      margin: 0;
+      color: var(--ink);
+      font: 900 clamp(1.3rem, 3.3vw, 2rem)/1.14 var(--mono);
+      letter-spacing: -0.025em;
+      text-transform: uppercase;
+      text-shadow: 2px 0 0 rgba(255, 43, 104, 0.6), -2px 0 0 rgba(60, 242, 192, 0.5);
+      overflow-wrap: anywhere;
+      animation: signal-glitch 0.42s steps(1, end) 1;
+    }
+
+    @keyframes signal-glitch {
+      0% { transform: translate(-4px, 0); clip-path: inset(0 0 48% 0); opacity: 0.5; }
+      18% { transform: translate(5px, 0); clip-path: inset(20% 0 0 0); opacity: 1; }
+      34% { transform: translate(-3px, 1px); clip-path: inset(0 0 62% 0); }
+      52% { transform: translate(4px, -1px); clip-path: inset(8% 0 22% 0); }
+      70%, 100% { transform: translate(0, 0); clip-path: inset(0); }
+    }
+
+    .signal-desc {
+      margin: 16px 0 24px;
+      color: var(--ink-soft);
+      font-size: 0.98rem;
+      line-height: 1.62;
+    }
+
+    .signal-dialog .btn-primary { width: 100%; flex: none; }
+
+    /* ---------- Подвал ---------- */
+
+    .site-foot {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 18px;
+      padding: 22px 2px 0;
+      color: var(--ink-faint);
+      font: 500 0.68rem/1.5 var(--mono);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      text-shadow: 0 2px 10px rgba(2, 4, 10, 0.95);
+    }
+
+    .site-foot p { margin: 0; }
+
+    .noscript {
+      position: fixed;
+      inset: auto 16px 16px;
+      z-index: 50;
+      padding: 14px 16px;
+      border: 1px solid var(--pink);
+      background: #070b13;
+      color: var(--ink);
+      font: 600 0.9rem/1.5 var(--mono);
+      text-align: center;
+    }
+
+    /* ---------- Адаптивность ---------- */
+
+    @media (max-width: 1020px) {
+      .entry { grid-template-columns: 1fr; max-width: 760px; }
+      #carp-canvas { max-width: 620px; }
+      .book-shell { max-width: 920px; }
+      .book-topbar { padding-top: 4px; }
+    }
+
+    @media (max-width: 860px) {
+      .scroll-hint { display: block; }
+      .book-topbar { padding-bottom: 14px; }
+    }
+
+    @media (max-width: 700px) {
+      .page-shell { padding-bottom: 16px; }
+      .brand-sub { margin-top: 12px; letter-spacing: 0.09em; }
+      .panel-meta { padding: 11px 14px; font-size: 0.62rem; }
+      .access-body { padding: 22px 18px 22px; }
+      .actions { flex-direction: column; }
+      .btn-primary, .btn-ghost { flex: none; width: 100%; }
+      .emotion-grid { grid-template-columns: 1fr; gap: 11px; }
+      .emotion-card { grid-template-columns: 48px minmax(0, 1fr); column-gap: 12px; padding: 13px 13px 10px; }
+      .emotion-seal { width: 44px; height: 44px; font-size: 0.92rem; }
+      .manuscript { box-shadow: 5px 5px 0 var(--paper-deep), 9px 9px 0 var(--paper-edge), 0 24px 50px rgba(0, 0, 0, 0.42); }
+      .finale-page { box-shadow: 5px 5px 0 rgba(60, 242, 192, 0.2), 9px 9px 0 rgba(255, 43, 104, 0.22), 0 24px 50px rgba(0, 0, 0, 0.52); }
+      .page-foot { align-items: stretch; }
+      .page-foot .btn-ink { flex: 1 1 100%; }
+      .page-foot .folio-meta { order: 3; flex: 1 1 100%; text-align: center; }
+      .page-foot .btn-quiet { order: 1; }
+      .page-foot .folio-meta:first-child { order: 1; flex: 1 1 100%; text-align: left; }
+      .finale-sign { text-align: left; }
+    }
+
+    @media (max-width: 440px) {
+      .brand { font-size: clamp(2.3rem, 12.4vw, 3.2rem); }
+      .panel-meta span:last-child { display: none; }
+      .carp-figure { padding-left: 2px; padding-right: 2px; }
+      .carp-figure figcaption { padding: 0 10px; }
+      .folio-head { grid-template-columns: minmax(0, 1fr); }
+      .folio-num { display: none; }
+      .folio-head h2 { font-size: 1.62rem; }
+      .rubric-note { padding: 11px 12px 11px 14px; }
+      .finale-title { font-size: 1.5rem; }
+      .finale-body p { font-size: 1.01rem; }
+      .reward-link { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .brand-off::before, .brand-off::after { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">К содержанию</a>
+  <canvas id="matrix" aria-hidden="true"></canvas>
+
+  <div class="page-shell">
+    <header class="site-head">
+      <h1 class="brand" aria-label="karpa OFF 3307">
+        <span class="brand-karpa" aria-hidden="true">karpa</span><span class="brand-off" data-text="OFF" aria-hidden="true">OFF</span><span class="brand-year" aria-hidden="true">3307</span>
+      </h1>
+      <p class="brand-sub">Зашифрованный архив стримерского карпа</p>
+    </header>
+
+    <main id="main" class="stage-wrap">
+      <section id="stage-entry" class="entry" aria-label="Вход в LIBER KARPA">
+        <div class="carp-panel">
+          <div class="panel-meta">
+            <span>Объект // CARP-3307</span>
+            <span>Сигнатура закрыта</span>
+          </div>
+          <figure class="carp-figure">
+            <canvas id="carp-canvas" role="img" aria-label="Минималистичный карп из четырёх однотонных зон: голова, тело, верхний плавник и хвост. Сними цвет каждой зоны и собери из них ключ в порядке, указанном под рисунком."></canvas>
+            <figcaption>
+              <span class="zone-order" aria-label="Порядок цветов для ключа">
+                <span>Голова</span><b aria-hidden="true">→</b><span>Тело</span><b aria-hidden="true">→</b><span>Верхний плавник</span><b aria-hidden="true">→</b><span class="zone-tail">Хвост</span><b aria-hidden="true">→</b><span>OFF</span>
+              </span>
+            </figcaption>
+          </figure>
+        </div>
+
+        <section class="access-panel" aria-labelledby="entry-title">
+          <div class="panel-meta">
+            <span>Терминал доступа</span>
+            <span>LIBER KARPA</span>
+          </div>
+          <div class="access-body">
+            <h2 id="entry-title">Собери сигнатуру карпа</h2>
+            <p class="lede">Сними четыре цвета с зон карпа. Шесть знаков каждого HEX-кода, без решётки, подряд и суффикс <code>OFF</code>.</p>
+            <p class="entry-note" id="entry-note">Порядок зон указан под рисунком. Регистр не важен.</p>
+
+            <form class="access-form" id="access-form" novalidate autocomplete="off">
+              <label for="key-input">Ключ доступа</label>
+              <input class="key-input" id="key-input" name="key" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="80" placeholder="24 HEX-ЗНАКА + OFF" aria-describedby="key-hint">
+              <p class="field-hint" id="key-hint">В ключе 27 символов. Пробелы и решётки при проверке игнорируются.</p>
+              <div class="actions">
+                <button type="submit" class="btn-primary" id="unlock-btn">ВВЕСТИ КОД</button>
+                <button type="button" class="btn-ghost" id="have-key-btn">У меня уже есть ключ от Книги</button>
+              </div>
+            </form>
+
+            <p class="micro">Книга расшифровывается локально: PBKDF2-SHA-256, 100 000 итераций, AES-256-GCM.</p>
+          </div>
+        </section>
+      </section>
+
+      <section id="book" class="book-shell" aria-label="LIBER KARPA // 3307" hidden>
+        <header class="book-topbar">
+          <div>
+            <p class="book-imprint">Расшифрованный манускрипт</p>
+            <p class="book-wordmark">LIBER KARPA <span>// 3307</span></p>
+          </div>
+          <p class="book-note">Три страницы. Один финал.</p>
+        </header>
+        <div id="book-root" class="book-root"></div>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <p>karpaOFF 3307 // Liber Karpa</p>
+      <p>Архив не для ботов</p>
+    </footer>
+  </div>
+
+  <dialog class="signal-dialog" id="signal-dialog" aria-labelledby="signal-title" aria-describedby="signal-desc">
+    <div class="signal-inner">
+      <p class="signal-code">ERR // 3307</p>
+      <h2 class="signal-title" id="signal-title">ДОСТУП ЗАПРЕЩЕН: НЕВЕРНАЯ СИГНАТУРА</h2>
+      <p class="signal-desc" id="signal-desc">Книга не приняла ключ. Проверь порядок зон, HEX-знаки и суффикс OFF.</p>
+      <button type="button" class="btn-primary" id="signal-close">ПОВТОРИТЬ ВВОД</button>
+    </div>
+  </dialog>
+
+  <noscript>
+    <div class="noscript">Для расшифровки Книги нужен JavaScript. Включи его и обнови страницу.</div>
+  </noscript>
+<script>
+    (() => {
+      'use strict';
+
+      const CARP_COLORS = ['#FF0055', '#00FFAA', '#FFAA00', '#5500FF'];
+      const ENCRYPTED_BOOK_PAYLOAD = {
+  "salt": "eRHBfdunAVP1a02VtxaUNw==",
+  "iv": "RkLB/gkUXZ3ZbMsE",
+  "ciphertext": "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"
+};
+      const PBKDF2_ITERATIONS = 100000;
+      const REWARD_SUFFIX = '|3307';
+      const encoder = new TextEncoder();
+      const decoder = new TextDecoder();
+      const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      /* Пасхалка для тех, кто сразу открыл консоль. На прохождение не влияет. */
+      try {
+        localStorage.setItem('karpaOff_level', 'nice_try_3307');
+      } catch (error) {
+        /* Хранилище может быть отключено настройками браузера. */
+      }
+      console.log(
+        '%c3307',
+        'color:#ff2b68;font:900 20px/1 Consolas,monospace;text-shadow:0 0 10px rgba(255,43,104,.7);',
+        '\nТы открыл консоль. Умно.\nНо карп не показывает внутренности тем, кто дёргает за плавники.\n// nice_try_3307'
+      );
+
+      const $ = (selector, root = document) => root.querySelector(selector);
+      const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+      function debounce(fn, delay) {
+        let timer = 0;
+        return function debounced(...args) {
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => fn.apply(this, args), delay);
+        };
+      }
+
+      function wait(ms) {
+        return new Promise((resolve) => window.setTimeout(resolve, ms));
+      }
+
+      function normalizeKey(raw) {
+        return String(raw ?? '').trim().toUpperCase().replace(/\s+/g, '').replace(/#/g, '');
+      }
+
+      function normalizeAnswer(raw) {
+        return String(raw ?? '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]+/gi, '');
+      }
+
+      function base64ToBytes(base64) {
+        const binary = atob(base64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+        return bytes;
+      }
+
+      async function deriveAesKey(passphrase, salt, iterations, usages) {
+        const baseKey = await crypto.subtle.importKey(
+          'raw',
+          encoder.encode(passphrase),
+          'PBKDF2',
+          false,
+          ['deriveKey']
+        );
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
+          baseKey,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          usages
+        );
+      }
+
+      async function decryptJson(passphrase, envelope) {
+        if (!envelope || typeof envelope.salt !== 'string' || typeof envelope.iv !== 'string' || typeof envelope.ciphertext !== 'string') {
+          throw new Error('Некорректный шифроконверт');
+        }
+        const key = await deriveAesKey(passphrase, base64ToBytes(envelope.salt), PBKDF2_ITERATIONS, ['decrypt']);
+        const plainBuffer = await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: base64ToBytes(envelope.iv), tagLength: 128 },
+          key,
+          base64ToBytes(envelope.ciphertext)
+        );
+        return decoder.decode(plainBuffer);
+      }
+
+      /* ---------- Фон: матричный водопад из HEX-кодов ---------- */
+
+      function initMatrix() {
+        const canvas = $('#matrix');
+        const ctx = canvas ? canvas.getContext('2d', { alpha: false }) : null;
+        if (!ctx) return;
+
+        const palette = ['#FF0055', '#00FFAA', '#3307FF', '#FFAA00', '#62D8FF', '#D7E2EC'];
+        const glyphs = '0123456789ABCDEF';
+        const columnWidth = 84;
+        const font = '600 12px Consolas, "Cascadia Mono", "Courier New", monospace';
+        let width = 0;
+        let height = 0;
+        let dpr = 1;
+        let streams = [];
+        let rafId = 0;
+        let lastTime = 0;
+        let paused = false;
+
+        function randomHex() {
+          let result = '';
+          for (let i = 0; i < 6; i += 1) result += glyphs[(Math.random() * 16) | 0];
+          return result;
+        }
+
+        function paintBase() {
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = '#04060b';
+          ctx.fillRect(0, 0, width, height);
+        }
+
+        function createStreams() {
+          const count = Math.max(2, Math.ceil((width + 70) / columnWidth));
+          streams = Array.from({ length: count }, (_, index) => {
+            const y = Math.random() * height;
+            return {
+              x: index * columnWidth + 5 + Math.random() * 16,
+              y,
+              speed: 38 + Math.random() * 86,
+              color: palette[(Math.random() * palette.length) | 0],
+              alpha: 0.35 + Math.random() * 0.5,
+              text: randomHex(),
+              changeAt: y + 35 + Math.random() * 130
+            };
+          });
+        }
+
+        function drawStill() {
+          paintBase();
+          ctx.font = font;
+          ctx.textBaseline = 'top';
+          const count = Math.ceil((width + 70) / columnWidth);
+          const rows = Math.ceil(height / 46) + 1;
+          for (let col = 0; col < count; col += 1) {
+            for (let row = 0; row < rows; row += 1) {
+              const x = col * columnWidth + 6;
+              const y = row * 46 + ((col * 17 + row * 23) % 19);
+              ctx.globalAlpha = 0.16 + (((col * 7 + row * 3) % 5) * 0.045);
+              ctx.fillStyle = palette[(col + row) % palette.length];
+              ctx.fillText('#' + randomHex(), x, y);
+            }
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        function frame(now) {
+          if (paused || reduceMotionQuery.matches) {
+            rafId = 0;
+            return;
+          }
+          const delta = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000 || 0.016));
+          lastTime = now;
+
+          ctx.fillStyle = 'rgba(4, 6, 11, 0.085)';
+          ctx.fillRect(0, 0, width, height);
+          ctx.font = font;
+          ctx.textBaseline = 'top';
+
+          for (const stream of streams) {
+            stream.y += stream.speed * delta;
+
+            if (stream.y > height + 110) {
+              stream.y = -35 - Math.random() * height * 0.45;
+              stream.speed = 38 + Math.random() * 86;
+              stream.color = palette[(Math.random() * palette.length) | 0];
+              stream.alpha = 0.35 + Math.random() * 0.5;
+              stream.text = randomHex();
+              stream.changeAt = stream.y + 35 + Math.random() * 130;
+            } else if (stream.y > stream.changeAt) {
+              stream.text = randomHex();
+              stream.changeAt = stream.y + 45 + Math.random() * 150;
+            }
+
+            ctx.globalAlpha = stream.alpha;
+            ctx.fillStyle = stream.color;
+            ctx.fillText('#' + stream.text, stream.x, Math.round(stream.y));
+          }
+
+          ctx.globalAlpha = 1;
+          rafId = requestAnimationFrame(frame);
+        }
+
+        function stop() {
+          if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+          }
+        }
+
+        function start() {
+          if (paused || reduceMotionQuery.matches || rafId) return;
+          lastTime = performance.now();
+          rafId = requestAnimationFrame(frame);
+        }
+
+        function resize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = Math.max(1, window.innerWidth);
+          height = Math.max(1, window.innerHeight);
+          canvas.width = Math.round(width * dpr);
+          canvas.height = Math.round(height * dpr);
+          canvas.style.width = width + 'px';
+          canvas.style.height = height + 'px';
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          paintBase();
+          if (reduceMotionQuery.matches) {
+            stop();
+            drawStill();
+          } else {
+            createStreams();
+            start();
+          }
+        }
+
+        resize();
+        window.addEventListener('resize', debounce(resize, 160), { passive: true });
+
+        document.addEventListener('visibilitychange', () => {
+          paused = document.hidden;
+          if (paused) {
+            stop();
+          } else if (!reduceMotionQuery.matches) {
+            start();
+          }
+        });
+
+        const handleMotionChange = () => {
+          stop();
+          paintBase();
+          if (reduceMotionQuery.matches) {
+            drawStill();
+          } else {
+            createStreams();
+            start();
+          }
+        };
+
+        if (typeof reduceMotionQuery.addEventListener === 'function') {
+          reduceMotionQuery.addEventListener('change', handleMotionChange);
+        } else if (typeof reduceMotionQuery.addListener === 'function') {
+          reduceMotionQuery.addListener(handleMotionChange);
+        }
+      }
+
+      /* ---------- Этап 1: карп на отдельном canvas ---------- */
+
+      function initCarp() {
+        const canvas = $('#carp-canvas');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        if (!ctx) return;
+
+        const logicalW = 760;
+        const logicalH = 520;
+        const ink = '#060a12';
+        const scaleInk = 'rgba(3, 34, 27, 0.43)';
+
+        function draw() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.round(logicalW * dpr);
+          canvas.height = Math.round(logicalH * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, logicalW, logicalH);
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+
+          const [headColor, bodyColor, finColor, tailColor] = CARP_COLORS;
+
+          // 1. Хвост
+          const tail = new Path2D();
+          tail.moveTo(520, 232);
+          tail.bezierCurveTo(566, 194, 620, 132, 700, 96);
+          tail.bezierCurveTo(694, 166, 668, 224, 644, 264);
+          tail.bezierCurveTo(672, 312, 696, 372, 706, 438);
+          tail.bezierCurveTo(620, 408, 562, 346, 520, 296);
+          tail.closePath();
+          ctx.fillStyle = tailColor;
+          ctx.fill(tail);
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 7;
+          ctx.stroke(tail);
+
+          ctx.strokeStyle = 'rgba(6, 10, 18, 0.42)';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(556, 250);
+          ctx.quadraticCurveTo(612, 190, 678, 128);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(564, 264);
+          ctx.quadraticCurveTo(604, 262, 636, 266);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(556, 280);
+          ctx.quadraticCurveTo(612, 338, 678, 404);
+          ctx.stroke();
+
+          // 2. Верхний плавник
+          const fin = new Path2D();
+          fin.moveTo(286, 188);
+          fin.bezierCurveTo(302, 134, 338, 76, 408, 42);
+          fin.bezierCurveTo(450, 88, 480, 142, 512, 182);
+          fin.bezierCurveTo(452, 168, 364, 170, 286, 188);
+          fin.closePath();
+          ctx.fillStyle = finColor;
+          ctx.fill(fin);
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 7;
+          ctx.stroke(fin);
+
+          ctx.strokeStyle = 'rgba(6, 10, 18, 0.5)';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(330, 170);
+          ctx.quadraticCurveTo(352, 114, 402, 62);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(380, 168);
+          ctx.quadraticCurveTo(408, 116, 430, 86);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(432, 170);
+          ctx.quadraticCurveTo(452, 138, 466, 124);
+          ctx.stroke();
+
+          // 3. Тело
+          const body = new Path2D();
+          body.moveTo(546, 250);
+          body.bezierCurveTo(526, 188, 456, 160, 378, 164);
+          body.bezierCurveTo(300, 168, 246, 204, 208, 262);
+          body.bezierCurveTo(244, 316, 302, 346, 382, 348);
+          body.bezierCurveTo(458, 350, 526, 320, 546, 250);
+          body.closePath();
+          ctx.fillStyle = bodyColor;
+          ctx.fill(body);
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 7;
+          ctx.stroke(body);
+
+          ctx.strokeStyle = scaleInk;
+          ctx.lineWidth = 4;
+          const scales = [
+            [315, 250, 17], [352, 225, 19], [395, 228, 19], [438, 236, 18], [478, 248, 16], [506, 264, 12],
+            [335, 285, 17], [377, 282, 19], [420, 282, 19], [462, 281, 17], [496, 272, 12],
+            [360, 315, 15], [402, 317, 16], [444, 310, 15], [482, 296, 12]
+          ];
+          for (const [x, y, r] of scales) {
+            ctx.beginPath();
+            ctx.arc(x, y, r, Math.PI * 0.16, Math.PI * 0.84);
+            ctx.stroke();
+          }
+
+          // 4. Голова
+          const head = new Path2D();
+          head.moveTo(274, 188);
+          head.bezierCurveTo(230, 192, 186, 194, 150, 202);
+          head.bezierCurveTo(98, 214, 62, 238, 56, 262);
+          head.bezierCurveTo(62, 288, 98, 312, 150, 322);
+          head.bezierCurveTo(196, 330, 242, 326, 280, 312);
+          head.bezierCurveTo(252, 272, 252, 228, 274, 188);
+          head.closePath();
+          ctx.fillStyle = headColor;
+          ctx.fill(head);
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 7;
+          ctx.stroke(head);
+
+          // Усики карпа
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(88, 275);
+          ctx.quadraticCurveTo(66, 294, 58, 322);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(98, 284);
+          ctx.quadraticCurveTo(88, 308, 88, 338);
+          ctx.stroke();
+
+          // Рот и глаз
+          ctx.beginPath();
+          ctx.moveTo(58, 264);
+          ctx.quadraticCurveTo(82, 275, 108, 272);
+          ctx.strokeStyle = ink;
+          ctx.lineWidth = 5;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(137, 244, 15, 0, Math.PI * 2);
+          ctx.fillStyle = ink;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(132, 239, 4.6, 0, Math.PI * 2);
+          ctx.fillStyle = '#f8eedb';
+          ctx.fill();
+        }
+
+        draw();
+        window.addEventListener('resize', debounce(draw, 140), { passive: true });
+      }
+
+      /* ---------- Этап 1: ввод ключа и отказ ---------- */
+
+      const entryStage = $('#stage-entry');
+      const bookShell = $('#book');
+      const bookRoot = $('#book-root');
+      const accessForm = $('#access-form');
+      const keyInput = $('#key-input');
+      const unlockBtn = $('#unlock-btn');
+      const haveKeyBtn = $('#have-key-btn');
+      const entryNote = $('#entry-note');
+      const signalDialog = $('#signal-dialog');
+      const signalClose = $('#signal-close');
+
+      const state = {
+        activePage: 1,
+        transitioning: false,
+        isUnlocking: false,
+        cardConfigs: [],
+        rewardEnvelope: null,
+        inputs: [],
+        summary: null,
+        finaleStarted: false
+      };
+
+      function showDenied() {
+        keyInput.setAttribute('aria-invalid', 'true');
+        document.body.classList.remove('is-glitching');
+        void document.body.offsetWidth;
+        document.body.classList.add('is-glitching');
+        window.setTimeout(() => document.body.classList.remove('is-glitching'), 440);
+
+        if (signalDialog) {
+          if (typeof signalDialog.showModal === 'function') {
+            if (!signalDialog.open) signalDialog.showModal();
+          } else {
+            signalDialog.setAttribute('open', '');
+          }
+        }
+        if (signalClose) signalClose.focus();
+      }
+
+      function closeSignalDialog() {
+        if (!signalDialog) return;
+        if (typeof signalDialog.close === 'function' && signalDialog.open) {
+          signalDialog.close();
+        } else {
+          signalDialog.removeAttribute('open');
+        }
+      }
+
+      signalClose.addEventListener('click', closeSignalDialog);
+      signalDialog.addEventListener('close', () => {
+        if (!bookShell || bookShell.hidden) {
+          keyInput.focus({ preventScroll: true });
+          keyInput.select();
+        }
+      });
+      signalDialog.addEventListener('click', (event) => {
+        if (event.target === signalDialog) closeSignalDialog();
+      });
+
+      /* ---------- Книга: монтирование и перелистывание ---------- */
+
+      function isValidPayload(payload) {
+        if (!payload || payload.v !== 1 || !payload.pages || typeof payload.pages !== 'object') return false;
+        const pagesOk = ['1', '2', '3'].every((number) => typeof payload.pages[number] === 'string' && payload.pages[number].length > 80);
+        const cardsOk = Array.isArray(payload.cards) && payload.cards.length === 6 && payload.cards.every((card) => (
+          card && typeof card.token === 'string' && /^[a-z0-9_-]{2,32}$/.test(card.token) && Array.isArray(card.answers) && card.answers.length > 0
+        ));
+        const reward = payload.reward;
+        const rewardOk = !!reward && typeof reward.salt === 'string' && typeof reward.iv === 'string' && typeof reward.ciphertext === 'string';
+        return pagesOk && cardsOk && rewardOk;
+      }
+
+      function mountBook(payload) {
+        bookRoot.innerHTML = [payload.pages['1'], payload.pages['2'], payload.pages['3']].join('\n');
+
+        const pages = $$('[data-book-page]', bookRoot);
+        if (pages.length !== 3) throw new Error('Страницы Книги повреждены');
+
+        pages.forEach((page) => {
+          page.hidden = page.dataset.bookPage !== '1';
+          page.classList.remove('is-revealed', 'page-out-forward', 'page-out-back', 'page-in-forward', 'page-in-back');
+        });
+
+        const cards = $$('[data-emotion-card]', bookRoot);
+        const inputs = $$('input[data-emotion-input]', bookRoot);
+        if (cards.length !== 6 || inputs.length !== 6) throw new Error('Печать Шести Ликов повреждена');
+
+        const configs = payload.cards.map((card) => ({
+          token: card.token,
+          answers: card.answers.map(normalizeAnswer).filter(Boolean)
+        }));
+        if (configs.some((card) => !card.token || !card.answers.length || !/^[a-z0-9_-]{2,32}$/.test(card.token))) {
+          throw new Error('Ключи Печати повреждены');
+        }
+        if (new Set(configs.map((card) => card.token)).size !== 6) throw new Error('Ключи Печати не уникальны');
+
+        inputs.forEach((input, index) => {
+          input.dataset.cardIndex = String(index);
+        });
+
+        state.cardConfigs = configs;
+        state.rewardEnvelope = payload.reward;
+        state.inputs = inputs;
+        state.summary = $('#seal-summary', bookRoot);
+        state.activePage = 1;
+        state.transitioning = false;
+        state.finaleStarted = false;
+      }
+
+      async function openBook(payload) {
+        mountBook(payload);
+
+        entryStage.classList.add('is-leaving');
+        await wait(reduceMotionQuery.matches ? 0 : 340);
+
+        entryStage.hidden = true;
+        bookShell.hidden = false;
+        window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+
+        const heading = $('[data-book-page="1"] h2', bookRoot);
+        if (heading) heading.focus({ preventScroll: true });
+      }
+
+      async function tryUnlock(rawKey) {
+        if (state.isUnlocking) return;
+
+        const keyText = normalizeKey(rawKey);
+        if (!/^[0-9A-F]{24}OFF$/.test(keyText)) {
+          showDenied();
+          return;
+        }
+
+        state.isUnlocking = true;
+        const initialLabel = unlockBtn.textContent;
+        unlockBtn.disabled = true;
+        unlockBtn.textContent = 'ПРОВЕРКА…';
+        keyInput.setAttribute('aria-busy', 'true');
+
+        try {
+          const plain = await decryptJson(keyText, ENCRYPTED_BOOK_PAYLOAD);
+          const payload = JSON.parse(plain);
+          if (!isValidPayload(payload)) throw new Error('Повреждённая Книга');
+          await openBook(payload);
+        } catch (error) {
+          showDenied();
+        } finally {
+          state.isUnlocking = false;
+          unlockBtn.disabled = false;
+          unlockBtn.textContent = initialLabel;
+          keyInput.removeAttribute('aria-busy');
+        }
+      }
+
+      accessForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        tryUnlock(keyInput.value);
+      });
+
+      keyInput.addEventListener('input', () => {
+        const position = keyInput.selectionStart;
+        keyInput.value = keyInput.value.toUpperCase();
+        if (typeof position === 'number') {
+          try { keyInput.setSelectionRange(position, position); } catch (error) { /* Поле может быть ещё не в фокусе. */ }
+        }
+        keyInput.removeAttribute('aria-invalid');
+      });
+
+      haveKeyBtn.addEventListener('click', () => {
+        accessForm.classList.remove('is-direct');
+        void accessForm.offsetWidth;
+        accessForm.classList.add('is-direct');
+        entryNote.textContent = 'Введи известный ключ в поле ниже. Регистр, пробелы и решётки не важны.';
+        keyInput.focus({ preventScroll: true });
+        keyInput.select();
+        keyInput.scrollIntoView({ behavior: reduceMotionQuery.matches ? 'auto' : 'smooth', block: 'center' });
+        window.setTimeout(() => accessForm.classList.remove('is-direct'), 1000);
+      });
+
+      /* ---------- Этап 2: проверка шести эмоций и финал ---------- */
+
+      function inputConfig(input) {
+        return state.cardConfigs[Number(input.dataset.cardIndex)];
+      }
+
+      function isInputCorrect(input) {
+        const config = inputConfig(input);
+        const value = normalizeAnswer(input.value);
+        return !!config && value.length > 0 && config.answers.includes(value);
+      }
+
+      function setCardMode(input, mode) {
+        const card = input.closest('[data-emotion-card]');
+        if (!card) return;
+        const status = $('[data-emotion-state]', card);
+        card.classList.toggle('is-correct', mode === 'correct');
+        card.classList.toggle('is-wrong', mode === 'wrong');
+
+        if (mode === 'correct') {
+          input.removeAttribute('aria-invalid');
+          if (status) status.textContent = 'принято';
+        } else if (mode === 'wrong') {
+          input.setAttribute('aria-invalid', 'true');
+          if (status) status.textContent = 'не совпадает';
+        } else {
+          input.removeAttribute('aria-invalid');
+          if (status) status.textContent = '';
+        }
+      }
+
+      function handleEmotionInput(input) {
+        if (state.finaleStarted) return;
+        const value = normalizeAnswer(input.value);
+        if (state.summary) state.summary.textContent = '';
+
+        if (!value) {
+          setCardMode(input, 'neutral');
+          return;
+        }
+
+        if (isInputCorrect(input)) {
+          setCardMode(input, 'correct');
+          if (state.inputs.length === 6 && state.inputs.every(isInputCorrect)) {
+            unlockFinale();
+          }
+        } else {
+          setCardMode(input, 'neutral');
+        }
+      }
+
+      function handleEmotionBlur(input) {
+        if (state.finaleStarted) return;
+        const value = normalizeAnswer(input.value);
+        if (!value) {
+          setCardMode(input, 'neutral');
+          return;
+        }
+        setCardMode(input, isInputCorrect(input) ? 'correct' : 'wrong');
+      }
+
+      function checkSeal() {
+        if (state.finaleStarted) return;
+
+        let firstInvalid = null;
+        let emptyCount = 0;
+        let wrongCount = 0;
+
+        state.inputs.forEach((input) => {
+          const value = normalizeAnswer(input.value);
+          if (!value) {
+            emptyCount += 1;
+            setCardMode(input, 'neutral');
+            if (!firstInvalid) firstInvalid = input;
+            return;
+          }
+          if (isInputCorrect(input)) {
+            setCardMode(input, 'correct');
+          } else {
+            wrongCount += 1;
+            setCardMode(input, 'wrong');
+            if (!firstInvalid) firstInvalid = input;
+          }
+        });
+
+        if (emptyCount === 0 && wrongCount === 0) {
+          unlockFinale();
+          return;
+        }
+
+        if (state.summary) {
+          state.summary.textContent = emptyCount > 0
+            ? 'Заполни все шесть полей: печать не читается целиком.'
+            : 'Печать не поддалась: проверь выделенные эмоции.';
+        }
+        if (firstInvalid) firstInvalid.focus();
+      }
+
+      function renderReward(rewardText) {
+        const holder = $('[data-reward-content]', bookRoot);
+        if (!holder) return;
+        holder.replaceChildren();
+
+        if (rewardText === null) {
+          const error = document.createElement('p');
+          error.className = 'reward-error';
+          error.textContent = 'Финальная награда не открылась. Проверь целостность сборки Книги.';
+          holder.appendChild(error);
+          return;
+        }
+
+        const clean = String(rewardText).trim();
+        if (/^https?:\/\/\S+$/i.test(clean)) {
+          const link = document.createElement('a');
+          link.className = 'reward-link';
+          link.href = clean;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = clean;
+          holder.appendChild(link);
+        } else {
+          const text = document.createElement('p');
+          text.className = 'reward-text';
+          text.textContent = clean || '—';
+          holder.appendChild(text);
+        }
+      }
+
+      async function unlockFinale() {
+        if (state.finaleStarted) return;
+        state.finaleStarted = true;
+
+        if (state.summary) state.summary.textContent = '';
+        state.inputs.forEach((input) => {
+          input.readOnly = true;
+        });
+        $$('[data-emotion-card]', bookRoot).forEach((card) => {
+          card.classList.remove('is-wrong');
+        });
+
+        let rewardText = null;
+        try {
+          const passphrase = state.cardConfigs.map((card) => card.token).join('|') + REWARD_SUFFIX;
+          rewardText = await decryptJson(passphrase, state.rewardEnvelope);
+        } catch (error) {
+          rewardText = null;
+        }
+
+        renderReward(rewardText);
+        turnTo(3, 'forward');
+      }
+
+      function turnTo(pageNumber, direction) {
+        if (state.transitioning || state.activePage === pageNumber) return;
+
+        const current = $(`[data-book-page="${state.activePage}"]`, bookRoot);
+        const target = $(`[data-book-page="${pageNumber}"]`, bookRoot);
+        if (!current || !target) return;
+
+        state.transitioning = true;
+        const outClass = direction === 'back' ? 'page-out-back' : 'page-out-forward';
+        const inClass = direction === 'back' ? 'page-in-back' : 'page-in-forward';
+
+        const finish = () => {
+          current.hidden = true;
+          current.classList.remove('page-out-forward', 'page-out-back');
+          target.classList.remove('page-in-forward', 'page-in-back');
+
+          if (pageNumber === 3) target.classList.add('is-revealed');
+
+          state.activePage = pageNumber;
+          state.transitioning = false;
+
+          const heading = target.querySelector('h2');
+          if (heading) heading.focus({ preventScroll: true });
+          target.scrollIntoView({ behavior: reduceMotionQuery.matches ? 'auto' : 'smooth', block: 'start' });
+        };
+
+        if (reduceMotionQuery.matches) {
+          target.hidden = false;
+          finish();
+          return;
+        }
+
+        target.hidden = false;
+        current.classList.add(outClass);
+        target.classList.add(inClass);
+        window.setTimeout(finish, 280);
+      }
+
+      bookRoot.addEventListener('click', (event) => {
+        const button = event.target instanceof Element ? event.target.closest('[data-action]') : null;
+        if (!button) return;
+
+        const action = button.dataset.action;
+        if (action === 'next-page') {
+          turnTo(2, 'forward');
+        } else if (action === 'prev-page') {
+          turnTo(1, 'back');
+        } else if (action === 'check-seal') {
+          checkSeal();
+        } else if (action === 'restart-book') {
+          window.location.reload();
+        }
+      });
+
+      bookRoot.addEventListener('input', (event) => {
+        const input = event.target instanceof Element ? event.target.closest('input[data-emotion-input]') : null;
+        if (input) handleEmotionInput(input);
+      });
+
+      bookRoot.addEventListener('focusout', (event) => {
+        const input = event.target instanceof Element ? event.target.closest('input[data-emotion-input]') : null;
+        if (input) handleEmotionBlur(input);
+      });
+
+      /* ---------- Запуск ---------- */
+
+      initMatrix();
+      initCarp();
+
+      if (!window.crypto || !window.crypto.subtle) {
+        console.warn('Web Crypto API недоступен: открой страницу по HTTPS или в современном браузере.');
+      }
+    })();
+  </script>
+</body>
+</html>
